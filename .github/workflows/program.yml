@@ -1,0 +1,31 @@
+# Builds Stoolie's Solana program (program/stoolie_record) in the sBPFv3 format that
+# Devnet requires, and keeps the .so file as a download on the run page.
+name: Build Solana program
+
+on:
+  push:
+    paths: ['program/**', '.github/workflows/program.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Agave 4.3.0 (Solana build tools)
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.3.0/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build (sBPFv3)
+        working-directory: program/stoolie_record
+        run: |
+          cargo-build-sbf --version
+          cargo-build-sbf --arch v3
+      - name: Check the format is v3
+        run: |
+          readelf -h program/stoolie_record/target/deploy/stoolie_record.so | tee /dev/stderr | grep -q 'Flags:.*0x3'
+          ls -l program/stoolie_record/target/deploy/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stoolie_record
+          path: program/stoolie_record/target/deploy/stoolie_record.so
