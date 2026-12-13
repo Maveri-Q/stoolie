@@ -14,7 +14,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::pubkey;
 
-declare_id!("AHBiPe6avYpffP1mUneC53dMEzK9rzxJVSqnd1Ap8YXq");
+declare_id!("AHBiPe6avYpffP1mUneC53dMEzK9rzxJV5qnd1Ap8YXq");
 
 /// Stoolie's sponsor (the Worker's fee payer). Not secret: it is a public address.
 pub const SPONSOR: Pubkey = pubkey!("587R3gSgZWUkkBbEebaimxHpBs78hVziAWTzMmtWD2eo");
