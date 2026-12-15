@@ -10,6 +10,7 @@ import { useMessages } from './call-store'
 import { firstCalls, type Call } from './first-calls'
 import { useIgnoredGroups } from './group-settings'
 import { DAY, gradeCall, groupRecord, HOUR, type Grade, type GroupRecord } from './grade'
+import { dueForRecheck } from './recheck'
 import { runupBefore, runupRecord, type Runup, type RunupRecord } from './runup'
 
 const storage = createMMKV({ id: 'stoolie-grades' })
@@ -27,19 +28,31 @@ function isFinal(g: Grade): boolean {
   return Object.values(g.results).every((r) => r.kind !== 'pending')
 }
 
-async function gradeOne(call: Call): Promise<Saved> {
+function loadSaved(call: Call): Saved | undefined {
   const raw = storage.getString(gradeKey(call))
-  if (raw) {
-    const saved = JSON.parse(raw) as Saved
-    if (saved.final && saved.runup !== undefined) return saved
-    if (saved.final) {
-      // Finished grade from before the run-up check: fetch only the hour before the call.
-      const token = saved.coin?.address ?? call.address
-      const before = await fetchCandles(token, 'minute', call.callTime + 60_000, 100)
-      const done: Saved = { ...saved, runup: runupBefore(before, call.callTime) }
-      storage.set(gradeKey(call), JSON.stringify(done))
-      return done
-    }
+  if (!raw) return undefined
+  try {
+    return JSON.parse(raw) as Saved
+  } catch {
+    return undefined
+  }
+}
+
+/** A saved grade is still right until one of its pending times (1 h, 24 h, 7 d) passes. */
+function upToDate(call: Call, saved: Saved | undefined, now: number): boolean {
+  return !!saved && saved.runup !== undefined && !dueForRecheck(call.callTime, saved.grade, now)
+}
+
+async function gradeOne(call: Call): Promise<Saved> {
+  const saved = loadSaved(call)
+  if (saved && upToDate(call, saved, Date.now())) return saved
+  if (saved?.final) {
+    // Finished grade from before the run-up check: fetch only the hour before the call.
+    const token = saved.coin?.address ?? call.address
+    const before = await fetchCandles(token, 'minute', call.callTime + 60_000, 100)
+    const done: Saved = { ...saved, runup: runupBefore(before, call.callTime) }
+    storage.set(gradeKey(call), JSON.stringify(done))
+    return done
   }
   const now = Date.now()
   // Resolve pool links to their coin first, then price the coin.
@@ -50,9 +63,9 @@ async function gradeOne(call: Call): Promise<Saved> {
     call.callTime + DAY <= now ? fetchCandles(token, 'hour', Math.min(now, call.callTime + 7 * DAY + 2 * HOUR), 200) : Promise.resolve([]),
   ])
   const grade = gradeCall({ callTime: call.callTime, caughtAt: call.caughtAt, minute, hour, now })
-  const saved: Saved = { grade, coin, runup: runupBefore(minute, call.callTime), final: isFinal(grade), at: now }
-  storage.set(gradeKey(call), JSON.stringify(saved))
-  return saved
+  const fresh: Saved = { grade, coin, runup: runupBefore(minute, call.callTime), final: isFinal(grade), at: now }
+  storage.set(gradeKey(call), JSON.stringify(fresh))
+  return fresh
 }
 
 /** Every call from chats the user counts as call groups, first posts only, newest first. Updates live. */
@@ -73,7 +86,10 @@ export function useGradedCalls(calls: Call[]): GradedCall[] {
     queries: calls.map((call) => ({
       queryKey: ['grade', gradeKey(call)],
       queryFn: () => gradeOne(call),
-      staleTime: 10 * 60_000,
+      // Show the saved grade at once; fetch new prices in the background only when it's due.
+      initialData: () => loadSaved(call),
+      initialDataUpdatedAt: () => loadSaved(call)?.at,
+      staleTime: (q: { state: { data?: Saved } }) => (upToDate(call, q.state.data, Date.now()) ? Infinity : 0),
       retry: 3,
       retryDelay: (attempt: number) => Math.min(30_000, 2_000 * 2 ** attempt),
       // A phone's network can be slow to wake up. Failed checks try again every minute.

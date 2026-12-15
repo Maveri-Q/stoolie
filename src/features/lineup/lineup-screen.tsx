@@ -28,6 +28,14 @@ export function LineupScreen() {
   useAlertData(groups, useIgnoredGroups())
   const all = groupRecord(graded.flatMap((c) => (c.grade ? [c.grade] : [])))
   const checking = graded.filter((c) => c.loading).length
+  const heroNote =
+    all.graded === 0
+      ? checking > 0
+        ? 'Checking prices on CoinGecko.'
+        : 'No call is 24 hours old yet.'
+      : all.early
+        ? `Only ${all.graded} checked so far. We want ${MIN_SAMPLE} before trusting a pattern.`
+        : ''
   const onScroll = useTabBarScroll()
   const queryClient = useQueryClient()
 
@@ -56,9 +64,7 @@ export function LineupScreen() {
             <BigChange change={all.median24h} size={68} />
             <Text style={[T.body, { color: C.mute, marginLeft: 10 }]}>{all.graded > 0 ? `from ${all.graded} ${all.graded === 1 ? 'call' : 'calls'}` : ''}</Text>
           </View>
-          <Text style={[T.small, { marginBottom: 22 }]}>
-            {all.graded === 0 ? (checking > 0 ? 'Checking prices on CoinGecko.' : 'No call is 24 hours old yet.') : all.early ? `Only ${all.graded} checked so far. We want ${MIN_SAMPLE} before trusting a pattern.` : 'Half the calls did better than this, half did worse.'}
-          </Text>
+          {heroNote ? <Text style={[T.small, { marginBottom: 22 }]}>{heroNote}</Text> : <View style={{ height: 18 }} />}
           <LineupScale groups={groups} />
         </View>
 
