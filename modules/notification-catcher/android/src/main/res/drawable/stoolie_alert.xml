@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon for call alerts: a plain pigeon shape (head, beak, body), white on clear. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <!-- Head with the eye cut out -->
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:fillType="evenOdd"
+    android:pathData="M9,3.5a3.5,3.5 0,1 0,0.01 0z M9.8,6a0.9,0.9 0,1 0,0.01 0z" />
+  <!-- Beak -->
+  <path android:fillColor="#FFFFFFFF" android:pathData="M12.2,6.2l2.6,1.1l-2.8,0.6z" />
+  <!-- Body and tail -->
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M6.5,10.2C8.5,9.4 11.5,9.6 14,11.2C16.5,12.8 19,15.5 21.5,19.5C17.5,19 14,19.2 10.5,18.8C7,18.4 4.5,16.8 4.2,14.2C4,12.4 4.8,10.9 6.5,10.2z" />
+</vector>
