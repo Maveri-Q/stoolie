@@ -1,0 +1,27 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Call alerts: Stoolie's own notification when a group posts a coin. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <application>
+    <!-- The notification reader. Android only connects it after the user turns on
+         Notification Access for Stoolie in system settings. -->
+    <service
+      android:name="com.maverick.stoolie.catcher.CatcherService"
+      android:label="Stoolie"
+      android:exported="true"
+      android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+    <!-- Share to Stoolie: long-press a message in any app, tap Share, pick Stoolie.
+         Merged into the app's main screen. Only plain text is accepted. -->
+    <activity android:name="com.maverick.stoolie.MainActivity" android:exported="true">
+      <intent-filter android:label="Check with Stoolie">
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>
