@@ -143,6 +143,17 @@ class CatcherService : NotificationListenerService() {
     CatchStore.worker.post { now.forEach { handle(ctx, it) } }
   }
 
+  // Android (or a phone maker's battery saver) can cut the reader off. Ask to be
+  // connected again, or it stays off until the user turns access off and on.
+  override fun onListenerDisconnected() {
+    Log.w("StoolieCatcher", "Reader disconnected, asking Android to reconnect")
+    try {
+      requestRebind(ComponentName(applicationContext, CatcherService::class.java))
+    } catch (e: Exception) {
+      Log.w("StoolieCatcher", "Reconnect request failed", e)
+    }
+  }
+
   override fun onNotificationPosted(sbn: StatusBarNotification) {
     // Android calls this on the phone's screen thread. Do all the work in the background.
     val ctx = applicationContext
@@ -230,7 +241,19 @@ class NotificationCatcherModule : Module() {
 
     // When Android rebuilds the app screen, the new module can start before the old one stops.
     // Only clear the listener if it is still ours, or the new screen would stop getting calls.
-    OnCreate { CatchStore.listener = emit }
+    OnCreate {
+      CatchStore.listener = emit
+      // Each time the app opens, make sure the reader is connected if access is on.
+      // After an app update or a phone maker's cleanup, Android may leave it off.
+      try {
+        val enabled = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
+        if (enabled.contains(ctx.packageName)) {
+          NotificationListenerService.requestRebind(ComponentName(ctx, CatcherService::class.java))
+        }
+      } catch (e: Exception) {
+        Log.w("StoolieCatcher", "Reconnect on open failed", e)
+      }
+    }
     OnDestroy { if (CatchStore.listener === emit) CatchStore.listener = null }
 
     // Share to Stoolie while the app is already open.
