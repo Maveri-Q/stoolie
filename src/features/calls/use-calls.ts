@@ -10,7 +10,7 @@ import { useMessages } from './call-store'
 import { firstCalls, type Call } from './first-calls'
 import { useIgnoredGroups } from './group-settings'
 import { DAY, gradeCall, groupRecord, HOUR, type Grade, type GroupRecord } from './grade'
-import { dueForRecheck } from './recheck'
+import { countdownWords, dueForRecheck, firstDayResultIn } from './recheck'
 import { runupBefore, runupRecord, type Runup, type RunupRecord } from './runup'
 
 const storage = createMMKV({ id: 'stoolie-grades' })
@@ -135,4 +135,11 @@ export function groupCalls(calls: GradedCall[]): Group[] {
       lastCallAt: Math.max(...list.map((c) => c.callTime)),
     }))
     .sort((a, b) => b.lastCallAt - a.lastCallAt)
+}
+
+/** What to show in place of the 24-hour number when there isn't one yet: a countdown to the first result, or "Wait" while prices load. */
+export function emptyWord(calls: GradedCall[], now = Date.now()): string {
+  if (calls.some((c) => c.loading)) return 'Wait'
+  const ms = firstDayResultIn(calls.filter((c) => c.grade?.results.h24.kind !== 'done').map((c) => c.callTime), now)
+  return ms === null ? 'Wait' : countdownWords(ms)
 }

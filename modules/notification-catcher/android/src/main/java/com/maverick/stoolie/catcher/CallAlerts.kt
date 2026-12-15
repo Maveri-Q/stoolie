@@ -23,10 +23,9 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import okhttp3.Request
 import org.json.JSONObject
 import java.math.BigInteger
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -159,10 +158,12 @@ object CallAlerts {
 
   private fun fetchBefore(coin: String, t: Long): Before? {
     return try {
-      val url = URL("$WORKER/cg/onchain/networks/solana/tokens/$coin/ohlcv/minute?before_timestamp=${t / 1000 + 60}&limit=100")
-      val c = (url.openConnection() as HttpURLConnection).apply { connectTimeout = 15000; readTimeout = 15000 }
-      if (c.responseCode != 200) return null
-      val body = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
+      val url = "$WORKER/cg/onchain/networks/solana/tokens/$coin/ohlcv/minute?before_timestamp=${t / 1000 + 60}&limit=100"
+      val text = alertsHttp.newCall(Request.Builder().url(url).build()).execute().use { res ->
+        if (res.code != 200) return null
+        res.body?.string() ?: return null
+      }
+      val body = JSONObject(text)
       val symbol = body.optJSONObject("meta")?.optJSONObject("base")?.optString("symbol")?.removePrefix("$")?.takeIf { it.isNotEmpty() }
       val rows = body.optJSONObject("data")?.optJSONObject("attributes")?.optJSONArray("ohlcv_list") ?: return Before(0.0, 0, symbol)
       val candles = (0 until rows.length()).mapNotNull { i ->

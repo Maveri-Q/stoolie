@@ -1,13 +1,15 @@
 // Settings: which Solana network to use, what leaves the phone, and the app version.
 import Ionicons from '@expo/vector-icons/Ionicons'
 import Constants from 'expo-constants'
+import { useRouter } from 'expo-router'
 import { Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { C, CARD, F, T } from '@/features/lineup/theme'
-import { Tappable } from '@/features/ui/buttons'
+import { addExample, exampleGroupKey, useHasExample } from '@/features/onboarding/example'
+import { ActionButton, Tappable } from '@/features/ui/buttons'
 import { Glow } from '@/features/ui/glow'
 import { TAB_SPACE, useTabBarScroll } from '@/features/ui/tab-bar-state'
 import { networkName, networkNote } from '@/features/wallet/wallet-words'
@@ -21,6 +23,13 @@ export function SettingsFeatureEntry() {
   const onScroll = useTabBarScroll()
   const { cluster: active, clusters, setCluster } = useAppCluster()
   const appName = Constants.expoConfig?.name ?? 'Stoolie'
+  const router = useRouter()
+  const hasExample = useHasExample()
+  const openExample = () => {
+    if (!hasExample) addExample()
+    const key = exampleGroupKey()
+    if (key) router.navigate({ pathname: '/group/[key]', params: { key } })
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
@@ -58,6 +67,12 @@ export function SettingsFeatureEntry() {
                 </Tappable>
               )
             })}
+        </View>
+
+        <View style={[CARD, { paddingHorizontal: 22, paddingVertical: 18, gap: 12 }]}>
+          <Text style={T.label}>Example group</Text>
+          <Text style={T.small}>Real calls from a public channel, checked with live CoinGecko prices.</Text>
+          <ActionButton icon="eye-outline" label={hasExample ? 'Open the example' : 'See the example'} onPress={openExample} />
         </View>
 
         <View style={[CARD, { paddingHorizontal: 22, paddingVertical: 18, gap: 10 }]}>

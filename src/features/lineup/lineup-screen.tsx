@@ -8,7 +8,7 @@ import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { groupRecord, MIN_SAMPLE } from '../calls/grade'
-import { groupCalls, useCalls, useGradedCalls, type Group } from '../calls/use-calls'
+import { emptyWord, groupCalls, useCalls, useGradedCalls, type Group } from '../calls/use-calls'
 import { useIgnoredGroups } from '../calls/group-settings'
 import { useAlertData } from '../alerts/alerts'
 import { BigChange } from '../ui/big-change'
@@ -61,7 +61,7 @@ export function LineupScreen() {
         <View style={[CARD, { padding: 22 }]}>
           <Text style={T.label}>Usual result 24 hours after a call</Text>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: 6 }}>
-            <BigChange change={all.median24h} size={68} />
+            <BigChange change={all.median24h} size={68} empty={emptyWord(graded)} />
             <Text style={[T.body, { color: C.mute, marginLeft: 10 }]}>{all.graded > 0 ? `from ${all.graded} ${all.graded === 1 ? 'call' : 'calls'}` : ''}</Text>
           </View>
           {heroNote ? <Text style={[T.small, { marginBottom: 22 }]}>{heroNote}</Text> : <View style={{ height: 18 }} />}
@@ -114,7 +114,7 @@ function GroupCard({ group }: { group: Group }) {
             {group.calls.length} {group.calls.length === 1 ? 'call' : 'calls'}, latest {timeAgo(group.lastCallAt)}
           </Text>
         </View>
-        <BigChange change={r.median24h} size={34} />
+        <BigChange change={r.median24h} size={34} empty={emptyWord(group.calls)} />
       </View>
 
       <View style={{ height: 1, backgroundColor: C.line, marginVertical: 14 }} />

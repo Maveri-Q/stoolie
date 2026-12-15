@@ -13,7 +13,7 @@ import { exampleDay, removeExample } from '../onboarding/example'
 import { setStep, useStep } from '../onboarding/welcome'
 import { formatChange, MIN_SAMPLE, type Result } from '../calls/grade'
 import { windowWords, type Runup } from '../calls/runup'
-import { groupCalls, useCalls, useGradedCalls, type GradedCall, type Group } from '../calls/use-calls'
+import { emptyWord, groupCalls, useCalls, useGradedCalls, type GradedCall, type Group } from '../calls/use-calls'
 import { ScorecardShare } from '../blinks/scorecard-share'
 import { ReceiptRow } from '../receipts/receipt-row'
 import { BigChange } from '../ui/big-change'
@@ -69,7 +69,7 @@ export function GroupScreen() {
         <View style={[CARD, { padding: 22 }]}>
           <Text style={T.label}>Usual result 24 hours after a call</Text>
           <View style={{ marginTop: 6 }}>
-            <BigChange change={r.median24h} size={72} />
+            <BigChange change={r.median24h} size={72} empty={emptyWord(group.calls)} />
           </View>
           {(r.graded === 0 || r.early) && (
             <Text style={T.small}>

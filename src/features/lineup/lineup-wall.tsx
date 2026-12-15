@@ -51,9 +51,8 @@ export function LineupScale({ groups }: { groups: Group[] }) {
   const [width, setWidth] = useState(0)
   const shown = standingGroups(groups)
 
-  if (shown.length === 0) {
-    return <Text style={{ fontFamily: F.regular, fontSize: 13, color: C.mute }}>Groups show up here once a call is 24 hours old.</Text>
-  }
+  // Nothing to place yet: the hero above already says why.
+  if (shown.length === 0) return null
 
   return (
     <View accessibilityLabel={summary(shown)}>
