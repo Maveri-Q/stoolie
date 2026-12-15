@@ -1,0 +1,9 @@
+{
+  // Stoolie's Worker. Holds the Coingecko key (as a secret, not here), pays Devnet fees for receipts, and serves the Blinks.
+  "name": "stoolie",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Devnet fee payer for call receipts. Public address only; the key is the SPONSOR_SEED secret.
+  "vars": { "SPONSOR_PUBKEY": "587R3gSgZWUkkBbEebaimxHpBs78hVziAWTzMmtWD2eo" }
+}

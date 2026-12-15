@@ -1,0 +1,2 @@
+# For local testing only. Copy to .dev.vars (git-ignored). Never commit .dev.vars.
+COINGECKO_API_KEY=your-key-here
