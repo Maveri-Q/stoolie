@@ -67,7 +67,12 @@ function start() {
     merge(Catcher.getCaught())
   }
   setInterval(() => AppState.currentState === 'active' && check(), 2000)
-  AppState.addEventListener('change', (s) => s === 'active' && merge(Catcher.getCaught()))
+  AppState.addEventListener('change', (s) => {
+    if (s !== 'active') return
+    // Phones that freeze apps can cut the reader off while Stoolie is in the background.
+    Catcher.reconnect()
+    merge(Catcher.getCaught())
+  })
 }
 
 /** Adds a message the user shared or pasted in. */

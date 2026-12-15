@@ -2,6 +2,9 @@
   <!-- Call alerts: Stoolie's own notification when a group posts a coin. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Keeps Stoolie awake to watch for calls (WatchService.kt), with a silent notification. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
   <application>
     <!-- The notification reader. Android only connects it after the user turns on
          Notification Access for Stoolie in system settings. -->
@@ -13,6 +16,15 @@
       <intent-filter>
         <action android:name="android.service.notification.NotificationListenerService" />
       </intent-filter>
+    </service>
+    <!-- Keeps the app awake while it watches for calls, so phones that freeze apps don't make it miss them. -->
+    <service
+      android:name="com.maverick.stoolie.catcher.WatchService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Reads chat notifications the user picked, to spot coin calls as they arrive." />
     </service>
     <!-- Share to Stoolie: long-press a message in any app, tap Share, pick Stoolie.
          Merged into the app's main screen. Only plain text is accepted. -->

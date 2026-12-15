@@ -130,6 +130,23 @@ class CatcherService : NotificationListenerService() {
     // Rough first filter. The exact check (is it a real Solana address?) runs in
     // src/detect.ts. This one only decides whether a message is worth keeping.
     private val COIN_HINT = Regex("[1-9A-HJ-NP-Za-km-z]{32,44}|\\$[A-Za-z][A-Za-z0-9]{1,9}")
+
+    /** Is Notification Access turned on for Stoolie? */
+    fun hasAccess(ctx: Context): Boolean {
+      val enabled = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
+      return enabled.split(":").any { ComponentName.unflattenFromString(it)?.packageName == ctx.packageName }
+    }
+
+    /** Asks Android to connect the reader (if access is on) and keeps the app awake to watch. */
+    fun reconnect(ctx: Context) {
+      if (!hasAccess(ctx)) { WatchService.stop(ctx); return }
+      try {
+        NotificationListenerService.requestRebind(ComponentName(ctx, CatcherService::class.java))
+      } catch (e: Exception) {
+        Log.w("StoolieCatcher", "Reconnect failed", e)
+      }
+      WatchService.start(ctx)
+    }
   }
 
   // Called when Android (re)connects the reader: after turning access on, after a
@@ -243,16 +260,9 @@ class NotificationCatcherModule : Module() {
     // Only clear the listener if it is still ours, or the new screen would stop getting calls.
     OnCreate {
       CatchStore.listener = emit
-      // Each time the app opens, make sure the reader is connected if access is on.
-      // After an app update or a phone maker's cleanup, Android may leave it off.
-      try {
-        val enabled = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
-        if (enabled.contains(ctx.packageName)) {
-          NotificationListenerService.requestRebind(ComponentName(ctx, CatcherService::class.java))
-        }
-      } catch (e: Exception) {
-        Log.w("StoolieCatcher", "Reconnect on open failed", e)
-      }
+      // Each time the app opens, make sure the reader is connected and the app stays awake to
+      // watch. After an app update or a phone maker's cleanup, Android may leave it off.
+      CatcherService.reconnect(ctx)
     }
     OnDestroy { if (CatchStore.listener === emit) CatchStore.listener = null }
 
@@ -289,10 +299,10 @@ class NotificationCatcherModule : Module() {
     }
 
     /** Is Notification Access turned on for Stoolie? */
-    Function("hasAccess") {
-      val enabled = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
-      enabled.split(":").any { ComponentName.unflattenFromString(it)?.packageName == ctx.packageName }
-    }
+    Function("hasAccess") { CatcherService.hasAccess(ctx) }
+
+    /** Connects the reader again and keeps Stoolie awake to watch. The app calls it whenever it comes to the front. */
+    Function("reconnect") { CatcherService.reconnect(ctx) }
 
     /** Opens the system screen where the user turns access on or off. */
     Function("openAccessSettings") {

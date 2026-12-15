@@ -26,6 +26,8 @@ type Events = { onCaught: (msg: CaughtMessage) => void; onShared: (e: { text: st
 
 declare class NotificationCatcherModule extends NativeModule<Events> {
   hasAccess(): boolean;
+  /** Connects the reader again and keeps Stoolie awake to watch (silent notification). */
+  reconnect(): void;
   openAccessSettings(): void;
   openAppInfo(): void;
   getWatchedApps(): string[];

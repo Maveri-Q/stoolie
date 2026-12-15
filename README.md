@@ -27,6 +27,10 @@ Built for the Long Tail hackathon (CoinGecko API × Superteam), Seeker Mobile tr
    To add a call to the shared record, first add a call of your own (see below), open its group and tap **Sign a receipt on Devnet**.
 4. Optional: catch calls by themselves. In **Inbox**, tap **Allow notification access**. On Android 13 and newer, an APK app's switch is grey at first: tap **Open app settings**, then the three dots at the top right, then **Allow restricted settings**. Go back and turn it on. Then switch on **Call alerts**.
 
+   While Stoolie watches, a silent notification shows "Watching your call groups". It keeps the app awake, so calls are caught when Stoolie is closed.
+
+   On Xiaomi, Redmi and POCO phones, also turn on **Autostart**: open the **Security** app, then **Permissions**, then **Autostart**, and switch on Stoolie. Without it, the phone closes Stoolie in the background and calls are only caught while the app is open.
+
 Without notification access, you can still add any call: long-press a message in your chat app, tap **Share**, then pick Stoolie. Or in **Inbox**, tap **Add a call by hand** and paste it.
 
 ## What it does
@@ -50,7 +54,7 @@ Caller bots (Rick, Phanes, AlphaBot and others) only grade the group that added 
 - To check a price, only the coin address and a time are sent, through our price server.
 - Onchain, a private group is a hashed ID, never its name.
 - Stoolie never reads your clipboard and never moves funds by itself.
-- All notification-reading code is in one file: [`NotificationCatcher.kt`](modules/notification-catcher/android/src/main/java/com/maverick/stoolie/catcher/NotificationCatcher.kt). That file has no network code. Alerts, which look up prices, are in [`CallAlerts.kt`](modules/notification-catcher/android/src/main/java/com/maverick/stoolie/catcher/CallAlerts.kt).
+- All notification-reading code is in one file: [`NotificationCatcher.kt`](modules/notification-catcher/android/src/main/java/com/maverick/stoolie/catcher/NotificationCatcher.kt). That file has no network code. Alerts, which look up prices, are in [`CallAlerts.kt`](modules/notification-catcher/android/src/main/java/com/maverick/stoolie/catcher/CallAlerts.kt). [`WatchService.kt`](modules/notification-catcher/android/src/main/java/com/maverick/stoolie/catcher/WatchService.kt) only keeps the app awake; it reads and sends nothing.
 
 ## How the CoinGecko API is used
 
