@@ -6,7 +6,7 @@ Stoolie is an Android app for the Solana Seeker. It reads the coin calls that re
 
 No login. No bot to add. Every group you're in, graded from your pocket.
 
-**Demo video (3 min):** VIDEO_LINK
+**Demo video (2 min):** https://youtu.be/8LwDtXU0d0Q
 
 Built for the Long Tail hackathon (CoinGecko API × Superteam), Seeker Mobile track.
 
