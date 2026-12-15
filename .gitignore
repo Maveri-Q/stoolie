@@ -47,3 +47,15 @@ app-example
 # Solana program build output and keys
 program/**/target/
 program/**/*-keypair.json
+
+# Native module build output
+modules/**/android/build/
+
+# Editor and AI tool files from the template
+.agents/
+.claude/
+skills-lock.json
+
+# Local design files, not used by the app
+og-image.png
+stoolie-new-look.png
